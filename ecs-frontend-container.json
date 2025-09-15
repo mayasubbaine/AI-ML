@@ -1,0 +1,30 @@
+{
+  "name": "aiml-assignment-frontend",
+  "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/aiml-assignment-frontend:latest",
+  "portMappings": [
+    {
+      "containerPort": 3000,
+      "hostPort": 3000,
+      "protocol": "tcp"
+    }
+  ],
+  "essential": true,
+  "environment": [
+    {
+      "name": "VITE_API_URL",
+      "value": "http://localhost:8000"
+    },
+    {
+      "name": "VITE_FLOWISE_API_URL",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "logConfiguration": {
+    "logDriver": "awslogs",
+    "options": {
+      "awslogs-group": "/ecs/aiml-assignment",
+      "awslogs-region": "us-east-1",
+      "awslogs-stream-prefix": "frontend"
+    }
+  }
+}

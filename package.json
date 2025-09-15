@@ -1,0 +1,32 @@
+{
+  "name": "ai-ml-showcase",
+  "version": "1.0.0",
+  "description": "Frontend-only website for showcasing AI/ML projects",
+  "main": "client/src/main.jsx",
+  "scripts": {
+    "dev": "cd client && npm run dev",
+    "build": "cd client && npm run build",
+    "preview": "cd client && npm run preview",
+    "install-deps": "cd client && npm install"
+  },
+  "keywords": [
+    "ai",
+    "ml",
+    "react",
+    "frontend"
+  ],
+  "author": "AI/ML Team",
+  "license": "MIT",
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.0.2",
+    "autoprefixer": "^10.4.21",
+    "lucide-react": "^0.544.0",
+    "postcss": "^8.5.6",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "react-hot-toast": "^2.6.0",
+    "react-router-dom": "^7.8.2",
+    "tailwindcss": "^4.1.13",
+    "vite": "^7.1.5"
+  }
+}

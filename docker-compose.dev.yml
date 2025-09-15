@@ -1,0 +1,77 @@
+version: '3.8'
+
+# Development override for docker-compose.yml
+# Use with: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  # Frontend with hot reload
+  frontend:
+    build:
+      context: ./client
+      target: development
+    volumes:
+      - ./client/src:/app/src
+      - ./client/public:/app/public
+    environment:
+      - NODE_ENV=development
+      - VITE_DEBUG_MODE=true
+    command: npm run dev -- --host 0.0.0.0
+
+  # Main API with auto-reload
+  main-api:
+    volumes:
+      - ./main.py:/app/main.py
+      - ./.env:/app/.env
+    environment:
+      - DEBUG=true
+      - RELOAD=true
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Text Summarization with auto-reload
+  text-summarization:
+    volumes:
+      - ./services/text-summarization/api.py:/app/api.py
+      - ./.env:/app/.env
+    environment:
+      - DEBUG=true
+      - RELOAD=true
+    command: uvicorn api:app --host 0.0.0.0 --port 8001 --reload
+
+  # Q&A Documents with auto-reload
+  qa-documents:
+    volumes:
+      - ./services/qa-documents/api.py:/app/api.py
+      - ./.env:/app/.env
+    environment:
+      - DEBUG=true
+      - RELOAD=true
+    command: uvicorn api:app --host 0.0.0.0 --port 8002 --reload
+
+  # Learning Path with auto-reload
+  learning-path:
+    volumes:
+      - ./services/learning-path/api.py:/app/api.py
+      - ./.env:/app/.env
+    environment:
+      - DEBUG=true
+      - RELOAD=true
+    command: uvicorn api:app --host 0.0.0.0 --port 8003 --reload
+
+  # Development database for testing
+  dev-db:
+    image: postgres:15-alpine
+    container_name: ai_ml_dev_db
+    environment:
+      - POSTGRES_DB=aiml_dev
+      - POSTGRES_USER=dev
+      - POSTGRES_PASSWORD=dev123
+    ports:
+      - \"5432:5432\"
+    volumes:
+      - dev_db_data:/var/lib/postgresql/data
+    networks:
+      - ai_ml_network
+
+volumes:
+  dev_db_data:
+    driver: local

@@ -1,27 +1,32 @@
-# Core dependencies for the AI microservices
+# Core Framework Dependencies
+fastapi==0.104.1
+uvicorn==0.24.0
+pydantic==2.5.0
+
+# LangChain and AI Dependencies
 langchain==0.2.0
 langchain-community==0.2.0
 langchain-core==0.2.0
-flowise==1.0.0
 
-# For document processing
+# Document Processing
 pypdf==4.0.0
 python-docx==0.8.11
 
-# Web framework
-fastapi==0.104.1
-uvicorn==0.24.0
-python-multipart==0.0.6
-
-# For API clients
-requests==2.31.0
-
-# Environment management
-python-dotenv==1.0.0
-
-# For vector stores (if needed)
+# Vector Database and Embeddings
 chromadb==0.4.22
 sentence-transformers==2.2.2
 
-# Utilities
-pydantic==2.5.0
+# HTTP and Environment
+requests==2.31.0
+python-dotenv==1.0.0
+
+# File Upload and Processing
+python-multipart==0.0.6
+
+# CORS and Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Additional Utilities
+aiofiles==23.2.1
+typing-extensions==4.8.0

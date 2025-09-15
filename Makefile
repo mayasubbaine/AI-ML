@@ -1,105 +1,153 @@
-# Makefile for AI Microservices Project
+# AI/ML Assignment Makefile
+# Comprehensive Docker operations and development commands
 
 # Variables
 PYTHON = python
 PIP = pip
+NPM = npm
 DOCKER = docker
 DOCKER_COMPOSE = docker-compose
 
 # Default target
 .PHONY: help
 help:
-	@echo "AI Microservices - Available Commands:"
-	@echo "  setup            - Set up the development environment"
-	@echo "  install          - Install Python dependencies"
-	@echo "  run              - Run all services locally"
-	@echo "  run-main         - Run main service"
-	@echo "  run-text-summarization - Run text summarization service"
-	@echo "  run-qa-documents - Run Q&A documents service"
-	@echo "  run-learning-path - Run learning path service"
-	@echo "  run-frontend     - Run frontend service"
-	@echo "  run-flowise      - Run Flowise service"
-	@echo "  docker-build     - Build Docker images"
-	@echo "  docker-up        - Start all services with Docker Compose"
-	@echo "  docker-down      - Stop all services with Docker Compose"
-	@echo "  test             - Run tests"
-	@echo "  clean            - Clean up temporary files"
+	@echo "AI/ML Assignment - Available Commands:"
+	@echo ""
+	@echo "Docker Operations:"
+	@echo "  build         - Build all Docker images"
+	@echo "  up            - Start all services with Docker Compose"
+	@echo "  down          - Stop all services and remove containers"
+	@echo "  restart       - Restart all services"
+	@echo "  logs          - Show logs from all services"
+	@echo "  logs-service  - Show logs from specific service (e.g., make logs-service SERVICE=frontend)"
+	@echo ""
+	@echo "Development:"
+	@echo "  dev           - Start services in development mode"
+	@echo "  install       - Install all dependencies"
+	@echo "  test          - Run tests for all services"
+	@echo "  health        - Check health of all services"
+	@echo "  clean         - Clean up Docker resources"
+	@echo ""
+	@echo "Individual Services:"
+	@echo "  run-main      - Run main API service locally"
+	@echo "  run-text      - Run text summarization service locally"
+	@echo "  run-qa        - Run Q&A documents service locally"
+	@echo "  run-learning  - Run learning path service locally"
+	@echo "  run-frontend  - Run frontend development server"
 
-# Setup development environment
-.PHONY: setup
-setup:
-	$(PYTHON) setup.py
+# Docker Compose Operations
+.PHONY: build
+build:
+	@echo "Building all Docker images..."
+	$(DOCKER_COMPOSE) build --no-cache
 
-# Install Python dependencies
-.PHONY: install
-install:
-	$(PIP) install -r requirements.txt
-
-# Run all services locally
-.PHONY: run
-run:
+.PHONY: up
+up:
 	@echo "Starting all services..."
-	@echo "Please start each service in separate terminals:"
-	@echo "1. Main service: uvicorn main:app --reload"
-	@echo "2. Text Summarization: uvicorn services.text-summarization.api:app --reload --port 8001"
-	@echo "3. Q&A Documents: uvicorn services.qa-documents.api:app --reload --port 8002"
-	@echo "4. Learning Path: uvicorn services.learning-path.api:app --reload --port 8003"
+	$(DOCKER_COMPOSE) up -d
+	@echo "Services are starting up. Use 'make logs' to see output."
+	@echo "Access points:"
+	@echo "  - Frontend: http://localhost:3001"
+	@echo "  - Main API: http://localhost:8000"
+	@echo "  - Flowise: http://localhost:3000"
+	@echo "  - Text Summarization: http://localhost:8001"
+	@echo "  - Q&A Documents: http://localhost:8002"
+	@echo "  - Learning Path: http://localhost:8003"
 
-# Run main service
-.PHONY: run-main
-run-main:
-	uvicorn main:app --reload
-
-# Run text summarization service
-.PHONY: run-text-summarization
-run-text-summarization:
-	uvicorn services.text-summarization.api:app --reload --port 8001
-
-# Run Q&A documents service
-.PHONY: run-qa-documents
-run-qa-documents:
-	uvicorn services.qa-documents.api:app --reload --port 8002
-
-# Run learning path service
-.PHONY: run-learning-path
-run-learning-path:
-	uvicorn services.learning-path.api:app --reload --port 8003
-
-# Run frontend service
-.PHONY: run-frontend
-run-frontend:
-	cd frontend && npm run dev
-
-# Run Flowise service
-.PHONY: run-flowise
-run-flowise:
-	npx flowise start
-
-# Build Docker images
-.PHONY: docker-build
-docker-build:
-	$(DOCKER_COMPOSE) build
-
-# Start all services with Docker Compose
-.PHONY: docker-up
-docker-up:
-	$(DOCKER_COMPOSE) up --build
-
-# Stop all services with Docker Compose
-.PHONY: docker-down
-docker-down:
+.PHONY: down
+down:
+	@echo "Stopping all services..."
 	$(DOCKER_COMPOSE) down
 
-# Run tests
+.PHONY: restart
+restart:
+	@echo "Restarting all services..."
+	$(DOCKER_COMPOSE) restart
+
+.PHONY: logs
+logs:
+	@echo "Showing logs from all services (Ctrl+C to exit):"
+	$(DOCKER_COMPOSE) logs -f
+
+.PHONY: logs-service
+logs-service:
+	@echo "Showing logs from $(SERVICE) service:"
+	$(DOCKER_COMPOSE) logs -f $(SERVICE)
+
+# Development Mode
+.PHONY: dev
+dev:
+	@echo "Starting frontend in development mode..."
+	cd client && $(NPM) run dev
+
+.PHONY: install
+install:
+	@echo "Installing backend dependencies..."
+	$(PIP) install -r requirements.txt
+	@echo "Installing frontend dependencies..."
+	cd client && $(NPM) install
+
+# Testing
 .PHONY: test
 test:
-	$(PYTHON) test_services.py
+	@echo "Running health checks for all services..."
+	@echo "Make sure services are running first with 'make up'"
+	@curl -f http://localhost:8000/health || echo "Main API not responding"
+	@curl -f http://localhost:8001/health || echo "Text summarization not responding"
+	@curl -f http://localhost:8002/health || echo "Q&A documents not responding"
+	@curl -f http://localhost:8003/health || echo "Learning path not responding"
 
-# Clean up temporary files
+# Health Check
+.PHONY: health
+health:
+	@echo "Checking health of all services..."
+	$(DOCKER_COMPOSE) ps
+	@echo ""
+	@echo "Service health status:"
+	@curl -s http://localhost:8000/health | grep -o '"status":"[^"]*"' || echo "Main API: DOWN"
+	@curl -s http://localhost:8001/health | grep -o '"status":"[^"]*"' || echo "Text Summarization: DOWN"
+	@curl -s http://localhost:8002/health | grep -o '"status":"[^"]*"' || echo "Q&A Documents: DOWN"
+	@curl -s http://localhost:8003/health | grep -o '"status":"[^"]*"' || echo "Learning Path: DOWN"
+
+# Cleanup
 .PHONY: clean
 clean:
-	rm -rf __pycache__
-	rm -rf */__pycache__
-	rm -rf uploads/*
-	rm -rf chroma_db/*
-	@echo "Cleaned up temporary files"
+	@echo "Cleaning up Docker resources..."
+	$(DOCKER_COMPOSE) down -v --remove-orphans
+	$(DOCKER) system prune -f
+	$(DOCKER) volume prune -f
+	rm -rf client/node_modules
+	rm -rf client/dist
+	rm -rf client/.vite
+
+# Individual Service Development (Local)
+.PHONY: run-main
+run-main:
+	@echo "Starting main API service locally..."
+	uvicorn main:app --reload --host 0.0.0.0 --port 8000
+
+.PHONY: run-text
+run-text:
+	@echo "Starting text summarization service locally..."
+	cd services/text-summarization && uvicorn api:app --reload --host 0.0.0.0 --port 8001
+
+.PHONY: run-qa
+run-qa:
+	@echo "Starting Q&A documents service locally..."
+	cd services/qa-documents && uvicorn api:app --reload --host 0.0.0.0 --port 8002
+
+.PHONY: run-learning
+run-learning:
+	@echo "Starting learning path service locally..."
+	cd services/learning-path && uvicorn api:app --reload --host 0.0.0.0 --port 8003
+
+.PHONY: run-frontend
+run-frontend:
+	@echo "Starting frontend development server..."
+	cd client && $(NPM) run dev
+
+# Quick Start
+.PHONY: quick-start
+quick-start: build up
+	@echo "Quick start completed! All services are running."
+	@echo "Visit http://localhost:3001 to access the application."

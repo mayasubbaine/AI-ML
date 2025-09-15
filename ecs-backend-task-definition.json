@@ -1,0 +1,171 @@
+{
+  "family": "aiml-assignment-backend",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "1024",
+  "memory": "2048",
+  "executionRoleArn": "arn:aws:iam::123456789012:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::123456789012:role/ecsTaskRole",
+  "containers": {
+    "main-api": {
+      "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/aiml-assignment-main-api:latest",
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "FLOWISE_API_URL",
+          "value": "http://flowise:3000"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/aiml-assignment",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "main-api"
+        }
+      }
+    },
+    "text-summarization": {
+      "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/aiml-assignment-text-summarization:latest",
+      "portMappings": [
+        {
+          "containerPort": 8001,
+          "hostPort": 8001,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "FLOWISE_API_URL",
+          "value": "http://flowise:3000"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/aiml-assignment",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "text-summarization"
+        }
+      }
+    },
+    "qa-documents": {
+      "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/aiml-assignment-qa-documents:latest",
+      "portMappings": [
+        {
+          "containerPort": 8002,
+          "hostPort": 8002,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "FLOWISE_API_URL",
+          "value": "http://flowise:3000"
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "uploads",
+          "containerPath": "/app/uploads"
+        },
+        {
+          "sourceVolume": "chroma-db",
+          "containerPath": "/app/chroma_db"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/aiml-assignment",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "qa-documents"
+        }
+      }
+    },
+    "learning-path": {
+      "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/aiml-assignment-learning-path:latest",
+      "portMappings": [
+        {
+          "containerPort": 8003,
+          "hostPort": 8003,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/aiml-assignment",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "learning-path"
+        }
+      }
+    },
+    "flowise": {
+      "image": "flowiseai/flowise:latest",
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "PORT",
+          "value": "3000"
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "flowise-data",
+          "containerPath": "/root/.flowise"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/aiml-assignment",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "flowise"
+        }
+      }
+    }
+  },
+  "volumes": [
+    {
+      "name": "uploads",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "fs-12345678",
+        "transitEncryption": "ENABLED"
+      }
+    },
+    {
+      "name": "chroma-db",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "fs-12345678",
+        "transitEncryption": "ENABLED"
+      }
+    },
+    {
+      "name": "flowise-data",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "fs-12345678",
+        "transitEncryption": "ENABLED"
+      }
+    }
+  ]
+}

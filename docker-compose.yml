@@ -1,95 +1,135 @@
 version: '3.8'
 
 services:
-  # Flowise service
+  # Flowise AI Workflow Service
   flowise:
     image: flowiseai/flowise
-    container_name: flowise-service
-    ports:
-      - "3000:3000"
+    container_name: ai_ml_flowise
+    restart: unless-stopped
     environment:
       - PORT=3000
+      - FLOWISE_USERNAME=admin
+      - FLOWISE_PASSWORD=admin123
+    ports:
+      - "3000:3000"
     volumes:
-      - ./flowise-data:/root/.flowise
-    restart: unless-stopped
-  
-  # Main API gateway
+      - flowise_data:/root/.flowise
+    networks:
+      - ai_ml_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Main API Gateway
   main-api:
     build:
       context: .
       dockerfile: Dockerfile.main
-    container_name: main-api
+    container_name: ai_ml_main_api
+    restart: unless-stopped
     ports:
       - "8000:8000"
-    environment:
-      - HOST=0.0.0.0
-      - PORT=8000
-    volumes:
-      - ./uploads:/app/uploads
     depends_on:
       - flowise
-    restart: unless-stopped
-  
-  # Text summarization service
+    networks:
+      - ai_ml_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Text Summarization Service
   text-summarization:
     build:
-      context: .
-      dockerfile: services/text-summarization/Dockerfile
-    container_name: text-summarization-service
-    ports:
-      - "8001:8001"
+      context: ./services/text-summarization
+    container_name: ai_ml_text_summarization
+    restart: unless-stopped
     environment:
       - HOST=0.0.0.0
       - PORT=8001
-    volumes:
-      - ./uploads:/app/uploads
+    ports:
+      - "8001:8001"
     depends_on:
       - flowise
-    restart: unless-stopped
-  
-  # Q&A documents service
+    networks:
+      - ai_ml_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Q&A Documents Service
   qa-documents:
     build:
-      context: .
-      dockerfile: services/qa-documents/Dockerfile
-    container_name: qa-documents-service
-    ports:
-      - "8002:8002"
+      context: ./services/qa-documents
+    container_name: ai_ml_qa_documents
+    restart: unless-stopped
     environment:
       - HOST=0.0.0.0
       - PORT=8002
+    ports:
+      - "8002:8002"
     volumes:
       - ./uploads:/app/uploads
       - ./chroma_db:/app/chroma_db
     depends_on:
       - flowise
-    restart: unless-stopped
-  
-  # Learning path suggestion service
+    networks:
+      - ai_ml_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Learning Path Service
   learning-path:
     build:
-      context: .
-      dockerfile: services/learning-path/Dockerfile
-    container_name: learning-path-service
-    ports:
-      - "8003:8003"
+      context: ./services/learning-path
+    container_name: ai_ml_learning_path
+    restart: unless-stopped
     environment:
       - HOST=0.0.0.0
       - PORT=8003
+    ports:
+      - "8003:8003"
     depends_on:
       - flowise
-    restart: unless-stopped
-  
-  # Frontend service
+    networks:
+      - ai_ml_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend Client
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: frontend-service
-    ports:
-      - "3001:3001"
+      context: ./client
+    container_name: ai_ml_frontend
     restart: unless-stopped
+    ports:
+      - "3001:3000"
+    depends_on:
+      - main-api
+      - text-summarization
+      - qa-documents
+      - learning-path
+    networks:
+      - ai_ml_network
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_FLOWISE_API_URL=http://localhost:3000
 
 volumes:
-  flowise-data:
-  chroma_db:
+  flowise_data:
+    driver: local
+
+networks:
+  ai_ml_network:
+    driver: bridge
